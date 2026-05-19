@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandeep Dass — Mathematician</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #0d0f14;
+      --bg2:      #12151c;
+      --bg3:      #181c26;
+      --border:   #232840;
+      --gold:     #c9a84c;
+      --gold-dim: #8a6e2f;
+      --text:     #dde1ec;
+      --text-dim: #7b8199;
+      --text-mid: #a8afc8;
+      --accent:   #4f7ef7;
+      --accent2:  #7eb3ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── background grid ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: .3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── math symbols floating ── */
+    .math-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .math-bg span {
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: var(--gold-dim);
+      opacity: .07;
+      user-select: none;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      from { transform: translateY(110vh) rotate(-5deg); }
+      to   { transform: translateY(-15vh) rotate(5deg); }
+    }
+
+    /* ── layout ── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ── nav ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,20,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .nav-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      color: var(--gold);
+      letter-spacing: .06em;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      letter-spacing: .08em;
+      color: var(--text-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── hero ── */
+    header {
+      padding: 110px 0 80px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: fadeUp .7s .1s forwards;
+    }
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(3.2rem, 8vw, 5.5rem);
+      line-height: 1.0;
+      letter-spacing: -.01em;
+      color: #fff;
+      opacity: 0;
+      animation: fadeUp .7s .2s forwards;
+    }
+    .hero-name em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      margin-top: 22px;
+      font-size: 1.15rem;
+      color: var(--text-mid);
+      max-width: 520px;
+      opacity: 0;
+      animation: fadeUp .7s .35s forwards;
+    }
+    .hero-meta {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      opacity: 0;
+      animation: fadeUp .7s .5s forwards;
+    }
+    .hero-meta a, .hero-meta span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: color .2s;
+    }
+    .hero-meta a:hover { color: var(--accent2); }
+    .hero-meta .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      flex-shrink: 0;
+    }
+    .hero-badges {
+      margin-top: 38px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .7s .65s forwards;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .06em;
+      padding: 5px 13px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .badge.gold { border-color: var(--gold-dim); color: var(--gold); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── sections ── */
+    section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      color: var(--gold);
+      letter-spacing: .12em;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 2rem;
+      letter-spacing: .01em;
+      color: #fff;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: 8px;
+    }
+
+    /* ── research ── */
+    .research-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      padding: 26px 28px;
+      border-radius: 2px;
+    }
+    .research-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .research-card p {
+      color: var(--text-mid);
+      font-size: .97rem;
+      line-height: 1.75;
+    }
+    .research-tags {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      padding: 3px 10px;
+      border-radius: 2px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--accent2);
+    }
+
+    /* ── education ── */
+    .edu-grid { display: grid; gap: 20px; }
+    .edu-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 0 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .edu-item:last-child { border-bottom: none; }
+    .edu-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      color: var(--gold);
+      padding-top: 3px;
+    }
+    .edu-degree {
+      font-size: 1.08rem;
+      color: #fff;
+      font-weight: 500;
+    }
+    .edu-inst {
+      color: var(--text-mid);
+      font-size: .95rem;
+      margin-top: 3px;
+    }
+
+    /* ── achievements ── */
+    .ach-list { display: grid; gap: 16px; }
+    .ach-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 18px 22px;
+      transition: border-color .2s;
+    }
+    .ach-item:hover { border-color: var(--gold-dim); }
+    .ach-icon {
+      font-size: 1.4rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .ach-title {
+      font-size: 1rem;
+      color: #fff;
+      font-weight: 500;
+    }
+    .ach-desc {
+      font-size: .9rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* ── teaching ── */
+    .teach-table { width: 100%; border-collapse: collapse; }
+    .teach-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gold);
+      text-align: left;
+      padding: 0 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .teach-table td {
+      padding: 14px 12px;
+      font-size: .93rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-mid);
+    }
+    .teach-table tr:last-child td { border-bottom: none; }
+    .teach-table tr:hover td { color: var(--text); }
+    .teach-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .73rem;
+      color: var(--gold-dim);
+      white-space: nowrap;
+    }
+    .teach-role {
+      font-size: .78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    /* ── workshops ── */
+    .workshop-grid { display: grid; gap: 14px; }
+    .ws-item {
+      display: flex;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .ws-item:last-child { border-bottom: none; }
+    .ws-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--gold-dim);
+      min-width: 120px;
+      padding-top: 2px;
+    }
+    .ws-name {
+      font-size: .98rem;
+      color: var(--text);
+    }
+    .ws-venue {
+      font-size: .85rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* ── skills ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .skill-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 22px 24px;
+    }
+    .skill-card h4 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .74rem;
+      padding: 4px 11px;
+      border-radius: 2px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text-mid);
+    }
+
+    /* ── contact ── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .contact-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 22px 24px;
+      text-decoration: none;
+      transition: border-color .2s, background .2s;
+      display: block;
+    }
+    .contact-item:hover {
+      border-color: var(--gold-dim);
+      background: var(--bg3);
+    }
+    .contact-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .contact-val {
+      font-size: .93rem;
+      color: var(--text);
+    }
+
+    /* ── footer ── */
+    footer {
+      padding: 40px 0;
+      text-align: center;
+    }
+    footer p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--text-dim);
+      letter-spacing: .06em;
+    }
+    footer span { color: var(--gold); }
+
+    /* ── responsive ── */
+    @media (max-width: 640px) {
+      .edu-item { grid-template-columns: 1fr; gap: 4px; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- floating math symbols -->
+<div class="math-bg" aria-hidden="true"></div>
+
+<!-- nav -->
+<nav>
+  <div class="wrap">
+    <a class="nav-brand" href="#">SD // Mathematician</a>
+    <ul class="nav-links">
+      <li><a href="#research">Research</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#teaching">Teaching</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- hero -->
+<header>
+  <div class="wrap">
+    <p class="hero-label">Ph.D. Researcher · IISER Mohali</p>
+    <h1 class="hero-name">Sandeep<br/><em>Dass</em></h1>
+    <p class="hero-sub">
+      Studying <em>Iwasawa Theory</em> at the intersection of arithmetic geometry,
+      p-adic methods, and the theory of modular forms.
+    </p>
+    <div class="hero-meta">
+      <span><span class="dot"></span>Department of Mathematical Sciences, IISER Mohali</span>
+      <a href="mailto:ph23052@iisermohali.ac.in"><span class="dot"></span>ph23052@iisermohali.ac.in</a>
+      <a href="mailto:sandeepdass1708@gmail.com"><span class="dot"></span>sandeepdass1708@gmail.com</a>
+    </div>
+    <div class="hero-badges">
+      <span class="badge gold">GATE AIR-177 · 2023</span>
+      <span class="badge gold">CSIR-UGC NET · 2023</span>
+      <span class="badge gold">UG Gold Medalist · 2021</span>
+      <span class="badge">IISER Mohali · 2023–present</span>
+    </div>
+  </div>
+</header>
+
+<!-- research -->
+<section id="research">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Research</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="research-card">
+      <h3>Iwasawa Theory for Weight-1 Modular Forms at Supersingular Primes</h3>
+      <p>
+        Primary research focus is Algebraic Number Theory with specialisation in Iwasawa Theory.
+        Current work develops a framework for ±-Selmer groups for weight-1 Artin representations
+        at supersingular primes, extending Greenberg–Vatsal and Lei's foundational results to the
+        weight-1 setting via (φ, Γ)-module theory and Frobenius eigenspace decomposition.
+      </p>
+      <div class="research-tags">
+        <span class="tag">Iwasawa Theory</span>
+        <span class="tag">Selmer Groups</span>
+        <span class="tag">Modular Forms</span>
+        <span class="tag">p-adic L-functions</span>
+        <span class="tag">Coleman Maps</span>
+        <span class="tag">Artin Representations</span>
+        <span class="tag">(φ,Γ)-modules</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- education -->
+<section id="education">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Education</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-item">
+        <div class="edu-year">2023 – present</div>
+        <div>
+          <div class="edu-degree">Ph.D. in Mathematics</div>
+          <div class="edu-inst">Indian Institute of Science Education and Research (IISER) Mohali</div>
+        </div>
+      </div>
+      <div class="edu-item">
+        <div class="edu-year">2021 – 2023</div>
+        <div>
+          <div class="edu-degree">M.Sc. in Mathematics</div>
+          <div class="edu-inst">Panjab University, Chandigarh</div>
+        </div>
+      </div>
+      <div class="edu-item">
+        <div class="edu-year">2018 – 2021</div>
+        <div>
+          <div class="edu-degree">B.Sc. in Mathematics <span style="color:var(--gold);font-size:.85rem;">· Gold Medalist</span></div>
+          <div class="edu-inst">Akal University, Talwandi Sabo, Bathinda</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- achievements -->
+<section id="achievements">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Honours & Achievements</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="ach-list">
+      <div class="ach-item">
+        <div class="ach-icon">🏅</div>
+        <div>
+          <div class="ach-title">GATE 2023 — All India Rank 177</div>
+          <div class="ach-desc">Graduate Aptitude Test in Engineering (Mathematics)</div>
+        </div>
+      </div>
+      <div class="ach-item">
+        <div class="ach-icon">📜</div>
+        <div>
+          <div class="ach-title">CSIR-UGC NET — December 2023</div>
+          <div class="ach-desc">Council of Scientific and Industrial Research — National Eligibility Test</div>
+        </div>
+      </div>
+      <div class="ach-item">
+        <div class="ach-icon">🥇</div>
+        <div>
+          <div class="ach-title">Gold Medal — Undergraduate (2021)</div>
+          <div class="ach-desc">Akal University, Talwandi Sabo, Bathinda</div>
+        </div>
+      </div>
+      <div class="ach-item">
+        <div class="ach-icon">⭐</div>
+        <div>
+          <div class="ach-title">LIC Student of the Year — 2015</div>
+          <div class="ach-desc">Recognised for outstanding academic excellence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- teaching -->
+<section id="teaching">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Teaching & Mentoring</h2>
+      <div class="section-line"></div>
+    </div>
+    <table class="teach-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Course / Programme</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="teach-period">Jun 2025</div>
+            <div class="teach-role">Mentor</div>
+          </td>
+          <td>MTTS 2025 Level O — IISER Pune</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Aug – Nov 2025</div>
+            <div class="teach-role">Teaching Assistant</div>
+          </td>
+          <td>MTH101 Basic Linear Algebra — IISER Mohali</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Jan – May 2025</div>
+            <div class="teach-role">Teaching Assistant</div>
+          </td>
+          <td>MTH204 Symmetry — IISER Mohali</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Nov 2024</div>
+            <div class="teach-role">Instructor</div>
+          </td>
+          <td>Group Theory — MTTS Overture, Govt. College Sanjauli, Shimla</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Aug – Dec 2024</div>
+            <div class="teach-role">Teaching Assistant</div>
+          </td>
+          <td>MTH201 Differential and Integral Calculus — IISER Mohali</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">May – Jun 2024</div>
+            <div class="teach-role">Mentor</div>
+          </td>
+          <td>MTTS 2024 Level O — Central University of Tamil Nadu, Thiruvarur</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Aug – Sep 2024</div>
+            <div class="teach-role">Mentor</div>
+          </td>
+          <td>OFCM 2024 — MTTS Trust (Online)</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">Jun 2023</div>
+            <div class="teach-role">Mentor</div>
+          </td>
+          <td>MTTS 2023 Level O — IIT Dhanbad</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="teach-period">2020 – 2023</div>
+            <div class="teach-role">Mentor</div>
+          </td>
+          <td>OFCM 2020–2023 &amp; InitMath 2022 — MTTS Trust (Online)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- workshops -->
+<section id="workshops">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Workshops & Visits</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="workshop-grid">
+      <div class="ws-item">
+        <div class="ws-date">May 2025</div>
+        <div>
+          <div class="ws-name">Automorphic Forms and the Bloch–Kato Conjecture</div>
+          <div class="ws-venue">ICTS Bengaluru</div>
+        </div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-date">Nov 2025</div>
+        <div>
+          <div class="ws-name">Discussion Meeting on Heegner Points and Euler Systems</div>
+          <div class="ws-venue">Harish-Chandra Research Institute (HRI)</div>
+        </div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-date">Dec 2024</div>
+        <div>
+          <div class="ws-name">Institute Visitor</div>
+          <div class="ws-venue">Harish-Chandra Research Institute (HRI)</div>
+        </div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-date">Mar 2025</div>
+        <div>
+          <div class="ws-name">Geometric Aspects of Abelian Varieties (GAAV) — Volunteer</div>
+          <div class="ws-venue">IISER Mohali</div>
+        </div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-date">May – Jun 2022</div>
+        <div>
+          <div class="ws-name">MTTS 2022 (Level-2)</div>
+          <div class="ws-venue">IISER Thiruvananthapuram</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- skills -->
+<section id="skills">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h4>Mathematical Tools</h4>
+        <div class="skill-pills">
+          <span class="skill-pill">LaTeX</span>
+          <span class="skill-pill">MATLAB</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Programming</h4>
+        <div class="skill-pills">
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">C</span>
+          <span class="skill-pill">C++</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Data Science</h4>
+        <div class="skill-pills">
+          <span class="skill-pill">NumPy</span>
+          <span class="skill-pill">Matplotlib</span>
+          <span class="skill-pill">SciPy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- contact -->
+<section id="contact">
+  <div class="wrap">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">Contact</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-item" href="mailto:ph23052@iisermohali.ac.in">
+        <div class="contact-type">Institutional Email</div>
+        <div class="contact-val">ph23052@iisermohali.ac.in</div>
+      </a>
+      <a class="contact-item" href="mailto:sandeepdass1708@gmail.com">
+        <div class="contact-type">Personal Email</div>
+        <div class="contact-val">sandeepdass1708@gmail.com</div>
+      </a>
+      <a class="contact-item" href="tel:+918168001292">
+        <div class="contact-type">Phone</div>
+        <div class="contact-val">+91 8168001292</div>
+      </a>
+      <div class="contact-item" style="cursor:default;">
+        <div class="contact-type">Office</div>
+        <div class="contact-val">AB2, 2A-17, IISER Mohali</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="wrap">
+    <p>Sandeep Dass &nbsp;·&nbsp; <span>IISER Mohali</span> &nbsp;·&nbsp; Department of Mathematical Sciences</p>
+  </div>
+</footer>
+
+<script>
+  // floating math symbols
+  const symbols = ['ζ','Λ','φ','Γ','∞','∑','π','∂','∇','Ω','α','β','δ','ε','η','κ','λ','μ','ρ','σ','τ','χ','ψ','ℤ','ℚ','ℝ','ℂ','ℕ','p','f(s)','L(E,s)'];
+  const bg = document.querySelector('.math-bg');
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('span');
+    s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    const size = 18 + Math.random() * 52;
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      font-size: ${size}px;
+      animation-duration: ${18 + Math.random() * 26}s;
+      animation-delay: ${-Math.random() * 30}s;
+    `;
+    bg.appendChild(s);
+  }
+</script>
+</body>
+</html>
